@@ -1,0 +1,39 @@
+pipeline {
+  agent any
+
+  stages {
+    stage('Checkout Code') {
+      steps {
+        git url: 'https://github.com/your-username/your-repo.git', credentialsId: 'github-creds'
+      }
+    }
+
+    stage('Install Dependencies') {
+      steps {
+        sh 'npm install'
+      }
+    }
+
+    stage('Run Tests') {
+      steps {
+        sh 'npm test'
+      }
+    }
+
+    stage('Archive Build') {
+      steps {
+        sh 'zip -r build.zip *'
+        archiveArtifacts artifacts: 'build.zip', fingerprint: true
+      }
+    }
+  }
+
+  post {
+    success {
+      echo 'Build & test successful!'
+    }
+    failure {
+      echo 'Build failed. Check console logs.'
+    }
+  }
+}
